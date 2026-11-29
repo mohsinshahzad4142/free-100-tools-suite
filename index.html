@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ToolDeck – 100-in-1 Free Online Tools &amp; Productivity Suite</title>
+    <meta
+      name="description"
+      content="Run 100-in-1 free online image, PDF, text, developer, and productivity tools directly in your browser. Fast, zero-upload, and privacy-first."
+    />
+    <meta property="og:title" content="ToolDeck – 100-in-1 Free Online Tools &amp; Productivity Suite" />
+    <meta
+      property="og:description"
+      content="Run 100-in-1 free online image, PDF, text, developer, and productivity tools directly in your browser. Fast, zero-upload, and privacy-first."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ToolDeck" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ToolDeck – 100-in-1 Free Online Tools &amp; Productivity Suite" />
+    <meta
+      name="twitter:description"
+      content="Run 100-in-1 free online image, PDF, text, developer, and productivity tools directly in your browser. Fast, zero-upload, and privacy-first."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('tooldeck_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

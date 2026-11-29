@@ -1,0 +1,6 @@
+{
+  "name": "ToolDeck",
+  "description": "100-in-1 free, privacy-first browser tools for images, PDFs, text, developer workflows, and everyday productivity.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
