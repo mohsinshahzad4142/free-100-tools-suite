@@ -57,6 +57,7 @@ export default function App() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
               <Route path="/terms-of-service" element={<TermsOfServicePage />} />
+              <Route path="/terms" element={<TermsOfServicePage />} />
               <Route path="/disclaimer" element={<DisclaimerPage />} />
               <Route path="/cookie-policy" element={<CookiePolicyPage />} />
               <Route path="*" element={<NotFoundPage />} />

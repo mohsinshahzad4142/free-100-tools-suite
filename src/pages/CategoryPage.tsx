@@ -4,9 +4,10 @@ import { getToolsByCategory } from '@/src/data/toolsRegistry';
 import { SEOHead } from '@/src/components/SEOHead';
 import { Breadcrumbs } from '@/src/components/Breadcrumbs';
 import { ToolCard } from '@/src/components/ToolCard';
-import { AdPlaceholder } from '@/src/components/AdPlaceholder';
+import { AdSlot } from '@/src/components/AdSlot';
 import { IconResolver } from '@/src/components/IconResolver';
 import NotFoundPage from '@/src/pages/NotFoundPage';
+import { buildCategorySeoTitle, normalizeMetaDescription } from '@/src/utils/seoHelpers';
 
 export default function CategoryPage() {
   const { categorySlug } = useParams<{ categorySlug: string }>();
@@ -18,13 +19,20 @@ export default function CategoryPage() {
 
   const tools = getToolsByCategory(category.slug);
   const otherCategories = CATEGORIES.filter((c) => c.slug !== category.slug);
+  const seoTitle = buildCategorySeoTitle(category.name);
+  const seoDescription = normalizeMetaDescription(category.description);
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
       <SEOHead
-        title={`${category.name} – Free Browser Utilities | ToolDeck`}
-        description={category.description}
+        title={seoTitle}
+        description={seoDescription}
         canonicalPath={`/category/${category.slug}`}
+        collectionSchema={{
+          name: category.name,
+          description: seoDescription,
+          itemUrls: tools.map((t) => `/tools/${t.slug}`),
+        }}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'All Tools', path: '/tools' },
@@ -55,7 +63,7 @@ export default function CategoryPage() {
         </p>
       </header>
 
-      <AdPlaceholder slot="leaderboard" className="mb-8" />
+      <AdSlot slot="leaderboard" className="mb-8" />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-12">
         {tools.map((tool) => (

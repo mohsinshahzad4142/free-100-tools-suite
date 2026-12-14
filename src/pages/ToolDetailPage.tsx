@@ -1,10 +1,15 @@
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { getCategoryBySlug } from '@/src/data/categories';
 import { getRelatedTools, getToolBySlug } from '@/src/data/toolsRegistry';
 import { SEOHead } from '@/src/components/SEOHead';
 import { ToolPageShell } from '@/src/components/ToolPageShell';
 import NotFoundPage from '@/src/pages/NotFoundPage';
+import {
+  buildToolSeoTitle,
+  normalizeMetaDescription,
+  resolveToolFaqs,
+} from '@/src/utils/seoHelpers';
 
 function ToolWorkspaceFallback() {
   return (
@@ -19,34 +24,41 @@ export default function ToolDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const tool = slug ? getToolBySlug(slug) : undefined;
 
+  const category = tool ? getCategoryBySlug(tool.category) : undefined;
+  const relatedTools = useMemo(() => (tool ? getRelatedTools(tool, 6) : []), [tool]);
+  const resolvedFaqs = useMemo(
+    () => (tool ? resolveToolFaqs(tool, category?.name) : []),
+    [tool, category?.name]
+  );
+
   if (!tool) {
     return <NotFoundPage />;
   }
 
-  const category = getCategoryBySlug(tool.category);
-  const relatedTools = getRelatedTools(tool, 6);
   const ToolComponent = tool.component;
+  const seoTitle = buildToolSeoTitle(tool.name);
+  const seoDescription = normalizeMetaDescription(tool.description);
 
   return (
     <>
       <SEOHead
-        title={`${tool.name} – Free Online Browser Tool | ToolDeck`}
-        description={tool.description}
+        title={seoTitle}
+        description={seoDescription}
         canonicalPath={`/tools/${tool.slug}`}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: category?.name || 'Tools', path: `/category/${tool.category}` },
           { name: tool.name, path: `/tools/${tool.slug}` },
         ]}
-        faqs={tool.faqs}
+        faqs={resolvedFaqs}
         webAppSchema={{
-          name: `${tool.name} – ToolDeck`,
-          description: tool.description,
+          name: tool.name,
+          description: seoDescription,
           applicationCategory: 'UtilitiesApplication',
         }}
       />
 
-      <ToolPageShell tool={tool} relatedTools={relatedTools}>
+      <ToolPageShell tool={tool} relatedTools={relatedTools} faqs={resolvedFaqs}>
         <Suspense fallback={<ToolWorkspaceFallback />}>
           <ToolComponent tool={tool} />
         </Suspense>

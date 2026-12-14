@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { CATEGORIES } from '@/src/data/categories';
 import { ALL_TOOLS, searchTools } from '@/src/data/toolsRegistry';
 import { SEOHead } from '@/src/components/SEOHead';
 import { Breadcrumbs } from '@/src/components/Breadcrumbs';
 import { ToolCard } from '@/src/components/ToolCard';
-import { AdPlaceholder } from '@/src/components/AdPlaceholder';
+import { AdSlot } from '@/src/components/AdSlot';
 
 export default function AllToolsPage() {
-  const [query, setQuery] = useState('');
+  const [searchParams] = useSearchParams();
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'live' | 'upcoming'>('all');
 
@@ -31,9 +33,14 @@ export default function AllToolsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
       <SEOHead
-        title="All 100 Free Online Tools Directory – ToolDeck"
-        description="Explore all 100 browser-based tools across Image, PDF, Text, Developer, SEO, Finance, Converters, Security, Creator, and Data workflows."
+        title="All 100 Free Online Tools Directory | ToolDeck"
+        description="Browse all 100 browser-based tools across Image, PDF, Text, Developer, SEO, Finance, Converters, Security, and Data workflows with zero uploads."
         canonicalPath="/tools"
+        collectionSchema={{
+          name: 'All 100 Free Online Tools Directory',
+          description:
+            'Complete directory of 100 client-side browser tools across 10 specialized productivity categories.',
+        }}
         breadcrumbs={[
           { name: 'Home', path: '/' },
           { name: 'All Tools', path: '/tools' },
@@ -125,7 +132,7 @@ export default function AllToolsPage() {
         </div>
       </div>
 
-      <AdPlaceholder slot="leaderboard" className="mb-8" />
+      <AdSlot slot="leaderboard" className="mb-8" />
 
       {filteredTools.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

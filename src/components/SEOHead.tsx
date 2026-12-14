@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { SITE_CONFIG } from '@/src/config/site';
 import type { ToolFAQ } from '@/src/types/tool';
 
 export interface BreadcrumbItem {
@@ -17,6 +18,13 @@ interface SEOHeadProps {
     name: string;
     description: string;
     applicationCategory?: string;
+  };
+  websiteSchema?: boolean;
+  organizationSchema?: boolean;
+  collectionSchema?: {
+    name: string;
+    description: string;
+    itemUrls?: string[];
   };
   noindex?: boolean;
 }
@@ -41,6 +49,13 @@ function upsertLink(rel: string, href: string) {
   el.setAttribute('href', href);
 }
 
+function toCanonicalUrl(path?: string): string {
+  const base = SITE_CONFIG.siteUrl.replace(/\/+$/, '');
+  const raw = path ?? (typeof window !== 'undefined' ? window.location.pathname : '/');
+  const normalized = raw === '/' ? '/' : `/${raw.replace(/^\/+|\/+$/g, '')}`;
+  return `${base}${normalized}`;
+}
+
 export function SEOHead({
   title,
   description,
@@ -49,30 +64,93 @@ export function SEOHead({
   breadcrumbs,
   faqs,
   webAppSchema,
+  websiteSchema = false,
+  organizationSchema = false,
+  collectionSchema,
   noindex = false,
 }: SEOHeadProps) {
   useEffect(() => {
-    const origin = window.location.origin;
-    const pathname = canonicalPath ?? window.location.pathname;
-    const fullUrl = `${origin}${pathname.startsWith('/') ? pathname : `/${pathname}`}`;
+    const base = SITE_CONFIG.siteUrl.replace(/\/+$/, '');
+    const fullUrl = toCanonicalUrl(canonicalPath);
 
     document.title = title;
     upsertMeta('name', 'description', description);
-    upsertMeta('name', 'robots', noindex ? 'noindex, follow' : 'index, follow');
+    upsertMeta(
+      'name',
+      'robots',
+      noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'
+    );
 
-    upsertLink('canonical', fullUrl);
+    if (!noindex) {
+      upsertLink('canonical', fullUrl);
+    }
 
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', description);
     upsertMeta('property', 'og:type', ogType);
     upsertMeta('property', 'og:url', fullUrl);
-    upsertMeta('property', 'og:site_name', 'ToolDeck');
+    upsertMeta('property', 'og:site_name', SITE_CONFIG.siteName);
 
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', description);
 
     const schemas: Record<string, unknown>[] = [];
+
+    if (websiteSchema) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE_CONFIG.siteName,
+        url: `${base}/`,
+        description,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${base}/tools?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      });
+    }
+
+    if (organizationSchema) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: SITE_CONFIG.siteName,
+        url: `${base}/`,
+        email: SITE_CONFIG.supportEmail,
+        description:
+          'Privacy-first 100-in-1 browser productivity suite running client-side tools with zero server file uploads.',
+      });
+    }
+
+    if (collectionSchema) {
+      schemas.push({
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: collectionSchema.name,
+        description: collectionSchema.description,
+        url: fullUrl,
+        isPartOf: {
+          '@type': 'WebSite',
+          name: SITE_CONFIG.siteName,
+          url: `${base}/`,
+        },
+        ...(collectionSchema.itemUrls && collectionSchema.itemUrls.length > 0
+          ? {
+              mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: collectionSchema.itemUrls.length,
+                itemListElement: collectionSchema.itemUrls.map((url, idx) => ({
+                  '@type': 'ListItem',
+                  position: idx + 1,
+                  url: `${base}${url.startsWith('/') ? url : `/${url}`}`,
+                })),
+              },
+            }
+          : {}),
+      });
+    }
 
     if (webAppSchema) {
       schemas.push({
@@ -82,7 +160,7 @@ export function SEOHead({
         url: fullUrl,
         applicationCategory: webAppSchema.applicationCategory || 'UtilitiesApplication',
         operatingSystem: 'Any',
-        browserRequirements: 'Requires HTML5 Canvas and JavaScript',
+        browserRequirements: 'Requires JavaScript and modern HTML5 browser APIs',
         description: webAppSchema.description,
         offers: {
           '@type': 'Offer',
@@ -100,7 +178,7 @@ export function SEOHead({
           '@type': 'ListItem',
           position: idx + 1,
           name: item.name,
-          item: `${origin}${item.path}`,
+          item: toCanonicalUrl(item.path),
         })),
       });
     }
@@ -135,7 +213,19 @@ export function SEOHead({
       const cleanupScripts = document.querySelectorAll('script[data-tooldeck-jsonld="true"]');
       cleanupScripts.forEach((s) => s.remove());
     };
-  }, [title, description, canonicalPath, ogType, breadcrumbs, faqs, webAppSchema, noindex]);
+  }, [
+    title,
+    description,
+    canonicalPath,
+    ogType,
+    breadcrumbs,
+    faqs,
+    webAppSchema,
+    websiteSchema,
+    organizationSchema,
+    collectionSchema,
+    noindex,
+  ]);
 
   return null;
 }

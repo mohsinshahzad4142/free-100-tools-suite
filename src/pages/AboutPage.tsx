@@ -7,8 +7,8 @@ export default function AboutPage() {
   return (
     <article className="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-12">
       <SEOHead
-        title="About Us – ToolDeck Privacy-First Browser Suite"
-        description="Learn how ToolDeck delivers 100-in-1 free online tools directly in your browser using HTML5 Canvas and client-side WebAssembly with zero file uploads."
+        title="About Us – Privacy-First Browser Suite | ToolDeck"
+        description="Learn how ToolDeck delivers 100 free online tools directly inside your browser using HTML5 Canvas and client-side WebAssembly with zero uploads."
         canonicalPath="/about"
         breadcrumbs={[
           { name: 'Home', path: '/' },

@@ -4,7 +4,7 @@ import { ArrowRight, ChevronDown, Search, ShieldCheck, Zap, Globe } from 'lucide
 import { CATEGORIES } from '@/src/data/categories';
 import { ALL_TOOLS, searchTools } from '@/src/data/toolsRegistry';
 import { SEOHead } from '@/src/components/SEOHead';
-import { AdPlaceholder } from '@/src/components/AdPlaceholder';
+import { AdSlot } from '@/src/components/AdSlot';
 import { ToolCard } from '@/src/components/ToolCard';
 import { IconResolver } from '@/src/components/IconResolver';
 import type { ToolFAQ } from '@/src/types/tool';
@@ -74,16 +74,12 @@ export default function HomePage() {
   return (
     <div>
       <SEOHead
-        title="ToolDeck – 100-in-1 Free Online Tools & Productivity Suite"
-        description="Run 100-in-1 free online image, PDF, text, developer, and productivity tools directly in your browser. Fast, zero-upload, and privacy-first."
+        title="ToolDeck – 100-in-1 Free Online Browser Tools"
+        description="Use 100 free browser-based image, PDF, text, SEO, developer, and finance tools locally. Zero server file uploads, no sign-up, and instant output."
         canonicalPath="/"
+        websiteSchema
+        organizationSchema
         faqs={HOME_FAQS}
-        webAppSchema={{
-          name: 'ToolDeck',
-          description:
-            '100-in-1 browser-based productivity suite for images, PDFs, text, developer tools, and converters with zero server uploads.',
-          applicationCategory: 'UtilitiesApplication',
-        }}
       />
 
       {/* Hero Section */}
@@ -244,7 +240,7 @@ export default function HomePage() {
       </section>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-14">
-        <AdPlaceholder slot="leaderboard" />
+        <AdSlot slot="leaderboard" />
 
         {/* Popular Tools */}
         <section aria-labelledby="popular-tools-heading">
@@ -334,7 +330,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <AdPlaceholder slot="in-content" />
+        <AdSlot slot="in-content" />
 
         {/* FAQ Accordion */}
         <section aria-labelledby="home-faq-heading" className="max-w-3xl">

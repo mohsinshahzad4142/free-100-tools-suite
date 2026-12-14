@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CheckCircle2, Mail, Send } from 'lucide-react';
 import { SEOHead } from '@/src/components/SEOHead';
 import { Breadcrumbs } from '@/src/components/Breadcrumbs';
+import { SITE_CONFIG } from '@/src/config/site';
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name (at least 2 characters).').max(80),
@@ -49,8 +50,8 @@ export default function ContactPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-12">
       <SEOHead
-        title="Contact Us – ToolDeck Support & Feedback"
-        description="Contact ToolDeck for bug reports, tool requests, accessibility feedback, or privacy inquiries."
+        title="Contact Us – Support, Bugs & Feedback | ToolDeck"
+        description="Contact ToolDeck support for bug reports, feature requests, accessibility feedback, advertising questions, or client-side browser privacy inquiries."
         canonicalPath="/contact"
         breadcrumbs={[
           { name: 'Home', path: '/' },
@@ -70,7 +71,11 @@ export default function ContactPage() {
           Contact Us
         </h1>
         <p className="mt-2.5 text-base text-slate-600 dark:text-slate-400">
-          Spot a browser compatibility issue or want to prioritize a tool in tools 21–100? Send us a note below.
+          Spot a browser compatibility issue in any of our 100 tools or want to request an enhancement? Send us a message below or email{' '}
+          <a href={`mailto:${SITE_CONFIG.supportEmail}`} className="text-blue-600 dark:text-blue-400 underline">
+            {SITE_CONFIG.supportEmail}
+          </a>
+          .
         </p>
       </header>
 
@@ -81,11 +86,11 @@ export default function ContactPage() {
             <h2 className="font-display text-lg font-semibold">Message Validated &amp; Prepared</h2>
           </div>
           <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            Thank you, <strong>{submitted.name}</strong>. Your inquiry under <strong>{submitted.topic}</strong> is ready. Since ToolDeck operates as a 100% static client-side suite with zero backend database, you can also send your validated message directly via email client if needed.
+            Thank you, <strong>{submitted.name}</strong>. Your inquiry under <strong>{submitted.topic}</strong> is ready. Since ToolDeck operates as a 100% static client-side suite with zero backend database, you can open your validated message directly in your default email app.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
             <a
-              href={`mailto:support@tooldeck.example?subject=${encodeURIComponent(
+              href={`mailto:${SITE_CONFIG.supportEmail}?subject=${encodeURIComponent(
                 `[ToolDeck ${submitted.topic}] from ${submitted.name}`
               )}&body=${encodeURIComponent(
                 `Name: ${submitted.name}\nEmail: ${submitted.email}\n\n${submitted.message}`

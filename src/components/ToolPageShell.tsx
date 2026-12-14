@@ -1,21 +1,25 @@
 import { useState, type ReactNode } from 'react';
-import { ChevronDown, ShieldCheck, AlertTriangle } from 'lucide-react';
-import type { ToolDefinition } from '@/src/types/tool';
+import { ChevronDown, ShieldCheck, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import type { ToolDefinition, ToolFAQ } from '@/src/types/tool';
 import { getCategoryBySlug } from '@/src/data/categories';
 import { Breadcrumbs } from '@/src/components/Breadcrumbs';
-import { AdPlaceholder } from '@/src/components/AdPlaceholder';
+import { AdSlot } from '@/src/components/AdSlot';
 import { ToolCard } from '@/src/components/ToolCard';
 import { IconResolver } from '@/src/components/IconResolver';
+import { resolveToolFaqs, resolveToolKeyFeatures } from '@/src/utils/seoHelpers';
 
 interface ToolPageShellProps {
   tool: ToolDefinition;
   relatedTools: ToolDefinition[];
+  faqs?: ToolFAQ[];
   children: ReactNode;
 }
 
-export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellProps) {
+export function ToolPageShell({ tool, relatedTools, faqs, children }: ToolPageShellProps) {
   const category = getCategoryBySlug(tool.category);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const resolvedFaqs = faqs ?? resolveToolFaqs(tool, category?.name);
+  const keyFeatures = resolveToolKeyFeatures(tool);
 
   const breadcrumbs = [
     { name: 'Home', path: '/' },
@@ -28,7 +32,7 @@ export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellPro
       <Breadcrumbs items={breadcrumbs} />
 
       <header className="mb-6">
-        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
           <IconResolver name={tool.icon} className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
           <span>{category?.name}</span>
           <span aria-hidden="true">·</span>
@@ -36,7 +40,7 @@ export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellPro
           <span aria-hidden="true">·</span>
           <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-            100% Browser-Side
+            100% Browser-Based Privacy
           </span>
         </div>
 
@@ -44,11 +48,11 @@ export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellPro
           {tool.name}
         </h1>
         <p className="mt-2.5 text-base sm:text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-3xl">
-          {tool.description}
+          {tool.description} Processed 100% locally in your web browser so files, code, and inputs never touch external servers.
         </p>
       </header>
 
-      <AdPlaceholder slot="leaderboard" className="mb-8" />
+      <AdSlot slot="leaderboard" className="mb-8" />
 
       {/* Interactive Tool Workspace */}
       <section
@@ -58,9 +62,9 @@ export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellPro
         {children}
       </section>
 
-      <AdPlaceholder slot="in-content" className="my-10" />
+      <AdSlot slot="in-content" className="my-10" />
 
-      {/* Step-by-Step Guide & Practical Example */}
+      {/* Step-by-Step Guide & Practical Example Use Cases */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
           <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white mb-4">
@@ -80,11 +84,11 @@ export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellPro
 
         <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
           <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white mb-4">
-            Example Workflow
+            Example Use Cases
           </h2>
-          <p className="text-sm font-medium text-slate-900 dark:text-slate-100 mb-3">
+          <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100 mb-3">
             {tool.example.title}
-          </p>
+          </h3>
           <dl className="space-y-3 text-sm">
             <div className="rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 p-3.5">
               <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Input</dt>
@@ -107,19 +111,41 @@ export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellPro
         </section>
       </div>
 
-      {/* Honest Browser Limitations */}
-      <section className="mb-10 rounded-xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 p-6">
-        <div className="flex items-center gap-2 mb-3">
-          <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
-          <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
-            Honest Limitations &amp; Browser Constraints
-          </h2>
+      {/* Key Features & Honest Browser Limitations */}
+      <section className="mb-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-6">
+        <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">
+          Key Features &amp; Honest Browser Limitations
+        </h2>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                Key Features
+              </h3>
+            </div>
+            <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+              {keyFeatures.map((feat, idx) => (
+                <li key={idx}>{feat}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-lg border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/20 p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                Honest Browser Limitations
+              </h3>
+            </div>
+            <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+              {tool.limitations.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
-          {tool.limitations.map((item, idx) => (
-            <li key={idx}>{item}</li>
-          ))}
-        </ul>
       </section>
 
       {/* FAQs */}
@@ -128,7 +154,7 @@ export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellPro
           Frequently Asked Questions
         </h2>
         <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          {tool.faqs.map((faq, idx) => {
+          {resolvedFaqs.map((faq, idx) => {
             const isOpen = openFaq === idx;
             return (
               <div key={idx}>
@@ -136,7 +162,7 @@ export function ToolPageShell({ tool, relatedTools, children }: ToolPageShellPro
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                  className="flex w-full min-h-[48px] items-center justify-between gap-4 px-5 py-3.5 text-left text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                 >
                   <span>{faq.question}</span>
                   <ChevronDown
